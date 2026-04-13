@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Danh sách khuyến mãi</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <style>
+        .table-header {
+            background-color: #f4d3d3;
+        }
+    </style>
+</head>
+<body>
+<div class="container mt-5">
+    <div class="row mb-3 align-items-center">
+        <div class="col-md-6">
+            <h1>Danh sách khuyến mãi</h1>
+        </div>
+        <div class="col-md-6 text-end">
+            <a th:href="@{/khuyenmai/create}" class="btn btn-primary">Thêm khuyến mãi</a>
+            <form th:action="@{/khuyenmai}" method="get" class="d-inline-block ms-2">
+                <div class="input-group">
+                    <input type="number" name="mucGiamGia" placeholder="Mức giảm giá" class="form-control" th:value="${param.mucGiamGia}">
+                    <input type="text" name="batDau" class="form-control search-datepicker" placeholder="Bắt đầu" th:value="${param.batDau}" readonly>
+                    <input type="text" name="ketThuc" class="form-control search-datepicker" placeholder="Kết thúc" th:value="${param.ketThuc}" readonly>
+                    <button type="submit" class="btn btn-outline-secondary"><i class="bi bi-search"></i></button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div th:if="${message}" class="alert alert-success alert-dismissible fade show" role="alert">
+        <span th:text="${message}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+
+    <table class="table table-bordered table-hover">
+        <thead class="table-header">
+        <tr>
+            <th>Tiêu đề</th>
+            <th>Thời gian bắt đầu</th>
+            <th>Thời gian kết thúc</th>
+            <th>Mức giảm giá</th>
+            <th>Chi Tiết</th>
+            <th>Sửa</th>
+            <th>Xóa</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="khuyenMai : ${khuyenMais}">
+            <td th:text="${khuyenMai.tieuDe}"></td>
+            <td th:text="${#temporals.format(khuyenMai.thoiGianBatDau, 'dd/MM/yyyy')}"></td>
+            <td th:text="${#temporals.format(khuyenMai.thoiGianKetThuc, 'dd/MM/yyyy')}"></td>
+            <td th:text="${khuyenMai.mucGiamGia}"></td>
+            <td th:text="${khuyenMai.chiTiet}"></td>
+            <td>
+                <a th:href="@{/khuyenmai/edit/{id}(id=${khuyenMai.id})}" class="text-primary"><i class="bi bi-pencil"></i></a>
+            </td>
+            <td>
+                <button type="button" class="btn btn-link text-danger p-0" 
+                        data-bs-toggle="modal" data-bs-target="#deleteModal"
+                        th:data-id="${khuyenMai.id}" th:data-name="${khuyenMai.tieuDe}"
+                        onclick="setDeleteData(this)">
+                    <i class="bi bi-trash"></i>
+                </button>
+            </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(khuyenMais)}">
+            <td colspan="7" class="text-center">Không tìm thấy khuyến mãi nào.</td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form th:action="@{/khuyenmai/delete}" method="post">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="deleteModalLabel">Xác nhận xóa</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p id="deleteMessage">Bạn có muốn xóa Chương trình khuyến mãi xxx</p>
+                    <input type="hidden" name="id" id="deleteId">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">No</button>
+                    <button type="submit" class="btn btn-danger">Yes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script>
+    function setDeleteData(button) {
+        const id = button.getAttribute('data-id');
+        const name = button.getAttribute('data-name');
+        document.getElementById('deleteId').value = id;
+        document.getElementById('deleteMessage').innerText = 'Bạn có muốn xóa Chương trình khuyến mãi ' + name;
+    }
+
+    flatpickr(".search-datepicker", {
+        dateFormat: "d/m/Y",
+        allowInput: false
+    });
+</script>
+</body>
+</html>
